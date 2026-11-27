@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Familien-Wichteln</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Yeseva+One&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, festive, calm — for grandparents as much as grandchildren
+   IDEA: a paper gift tag on a string, tied to a fir-green parcel
+   PICTURE: one large gift tag (SVG) that carries the secret name
+   COLOUR and TYPE: fir green field, white paper tag, ribbon red accent; Yeseva One + Atkinson Hyperlegible
+   LAYOUT: one calm column; organiser form, then a list of send buttons; viewer sees only the tag */
+:root{color-scheme:light dark;
+ --bg:light-dark(#1d4a37,#0f2a1f);--field:light-dark(#173d2d,#0b2018);
+ --paper:light-dark(#ffffff,#f4f1ea);--ink:#1b2a22;--soft:#5b6b62;
+ --on:#f3f7f4;--red:#d3302f;--red2:#a91f1f;--line:light-dark(#d9e0db,#cfd6d1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--on);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:720px;margin:0 auto}
+h1,h2{font-family:"Yeseva One",Georgia,serif;font-weight:400;line-height:1.08;text-wrap:balance;margin:0 0 12px}
+h1{font-size:clamp(34px,6vw,50px)}h2{font-size:28px;color:var(--ink)}
+.lead{font-size:19px;max-width:60ch;margin:0 0 8px;opacity:.92}
+.card{background:var(--paper);color:var(--ink);border-radius:18px;padding:clamp(20px,4vw,34px);box-shadow:0 14px 40px rgba(0,0,0,.28);margin-top:22px}
+label{display:block;font-weight:700;margin:18px 0 6px}
+.hint{font-size:14px;color:var(--soft);margin:4px 0 0}
+input,textarea{width:100%;font:inherit;font-size:17px;padding:12px 14px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+textarea{min-height:150px;resize:vertical}
+input:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:3px solid #ffb000;outline-offset:2px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+button,.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 20px;border-radius:999px;border:0;font:inherit;font-weight:700;font-size:17px;cursor:pointer;text-decoration:none}
+.primary{background:var(--red);color:#fff;width:100%;margin-top:24px;font-size:19px;min-height:56px}
+.primary:hover{background:var(--red2)}
+.wa{background:#1f8f4e;color:#fff}.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.err{background:#fde8e8;color:#8a1c1c;border-radius:10px;padding:12px 14px;margin-top:16px;display:none}
+.list{list-style:none;padding:0;margin:16px 0 0}
+.list li{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:14px 0;border-top:1px solid var(--line)}
+.list .who{flex:1 1 160px;font-weight:700;font-size:19px}
+.list .done{color:#1f8f4e;font-size:14px;font-weight:700}
+.copied{font-size:14px;color:var(--soft)}
+.tagbox{max-width:440px;margin:24px auto 0;position:relative}
+.tagbox svg{width:100%;height:auto;display:block;filter:drop-shadow(0 16px 26px rgba(0,0,0,.35))}
+.tagtext{position:absolute;left:12%;right:8%;top:30%;bottom:10%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--ink)}
+.tagtext small{font-size:18px;color:var(--soft)}
+.tagtext strong{font-family:"Yeseva One",Georgia,serif;font-weight:400;font-size:clamp(34px,9vw,54px);line-height:1.05;margin:6px 0;overflow-wrap:anywhere;color:var(--red2)}
+.facts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 22px;margin-top:22px;font-size:19px}
+.facts span{white-space:nowrap}
+.note{margin:16px auto 0;max-width:46ch;text-align:center;font-size:18px;opacity:.95}
+.center{text-align:center}
+.open{background:var(--red);color:#fff;font-size:22px;min-height:64px;padding:12px 34px;margin-top:26px}
+.secret{font-size:18px;margin-top:22px;text-align:center;opacity:.9}
+.foot{font-size:14px;opacity:.75;margin-top:28px}
+.hide{display:none!important}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr)}.list .btn,.list button{flex:1 1 auto}}
+@media(prefers-reduced-motion:no-preference){.reveal{animation:swing .9s ease-out}@keyframes swing{0%{transform:rotate(-8deg) translateY(-12px);opacity:0}60%{transform:rotate(3deg)}100%{transform:none;opacity:1}}}
+</style>
+</head>
+<body>
+
+<!-- Ansicht für Beschenkende (über den persönlichen Link) -->
+<main id="viewer" class="band hide">
+ <div class="wrap center">
+  <h1 id="vHello">Hallo!</h1>
+  <p class="lead" style="margin:0 auto">Hier ist dein Wichtel-Los für Weihnachten.</p>
+  <div id="vClosed">
+   <button class="btn open" id="vOpen" type="button">Mein Los öffnen</button>
+   <p class="secret">Bitte allein öffnen und niemandem verraten.</p>
+  </div>
+  <div id="vOpenBox" class="hide">
+   <div class="tagbox reveal">
+    <svg viewBox="0 0 440 300" aria-hidden="true">
+     <path d="M70 20 L410 20 Q430 20 430 40 L430 260 Q430 280 410 280 L70 280 L10 150 Z" fill="var(--paper)"/>
+     <path d="M70 20 L10 150 L70 280" fill="none" stroke="rgba(0,0,0,.06)" stroke-width="6"/>
+     <circle cx="58" cy="150" r="13" fill="var(--bg)"/>
+     <circle cx="58" cy="150" r="13" fill="none" stroke="#c9b98f" stroke-width="3"/>
+     <path d="M48 146 C20 120 0 80 -10 40" stroke="var(--red)" stroke-width="6" fill="none" stroke-linecap="round"/>
+     <rect x="90" y="40" width="320" height="220" rx="10" fill="none" stroke="#e3dccb" stroke-width="2" stroke-dasharray="6 6"/>
+    </svg>
+    <div class="tagtext"><small>Du beschenkst</small><strong id="vName"></strong></div>
+   </div>
+   <div class="facts" id="vFacts"></div>
+   <p class="note" id="vNote"></p>
+   <p class="secret">Du kannst diesen Link jederzeit wieder öffnen, falls du den Namen vergisst.</p>
+  </div>
+  <p class="err" id="vErr" style="display:none">Dieses Los ist leider unvollständig. Bitte frag nach einem neuen Link.</p>
+ </div>
+</main>
+
+<!-- Ansicht für die Organisatorin / den Organisator -->
+<main id="org" class="band">
+ <div class="wrap">
+  <h1>Familien-Wichteln</h1>
+  <p class="lead">Namen eintragen, auslosen und jedem seinen persönlichen Link per WhatsApp schicken. Jeder sieht nur, wen er selbst beschenkt. Du kannst also selbst mitmachen.</p>
+
+  <form class="card" id="form" autocomplete="off">
+   <h2>1. Wer macht mit?</h2>
+   <label for="names">Namen, einer pro Zeile</label>
+   <textarea id="names" placeholder="Oma Gisela&#10;Opa Heinz&#10;Anna&#10;Peter&#10;Lena"></textarea>
+
+   <label for="pairs">Wer soll sich nicht gegenseitig ziehen? (optional)</label>
+   <textarea id="pairs" style="min-height:90px" placeholder="Oma Gisela &amp; Opa Heinz&#10;Anna &amp; Peter"></textarea>
+   <p class="hint">Ein Paar pro Zeile, mit „&amp;“ getrennt, zum Beispiel Ehepaare.</p>
+
+   <div class="row">
+    <div><label for="budget">Budget</label><input id="budget" placeholder="25 €"></div>
+    <div><label for="date">Bescherung</label><input id="date" placeholder="24.12. bei Oma"></div>
+   </div>
+   <label for="note">Kurze Nachricht an alle (optional)</label>
+   <input id="note" maxlength="140" placeholder="Bitte etwas Selbstgemachtes oder Gutscheine">
+
+   <label for="base">Teilen-Link dieser Seite</label>
+   <input id="base" inputmode="url" placeholder="https://claude.ai/…">
+   <p class="hint">Wird automatisch ausgefüllt. Nur ändern, wenn die Seite unter einer anderen Adresse liegt.</p>
+
+   <div class="err" id="err"></div>
+   <button class="btn primary" type="submit">Jetzt auslosen</button>
+  </form>
+
+  <section class="card hide" id="result">
+   <h2>2. Lose verschicken</h2>
+   <p style="margin:0">Tippe bei jeder Person auf <b>WhatsApp</b> und wähle sie in der Kontaktliste aus. Schick jedes Los <b>einzeln im privaten Chat</b>, nicht in die Familiengruppe. Öffne nur deinen eigenen Link.</p>
+   <ul class="list" id="list"></ul>
+   <button class="btn ghost" id="again" type="button" style="margin-top:16px">Neu auslosen</button>
+  </section>
+  <p class="foot">Die Auslosung passiert nur auf diesem Gerät. Niemand speichert, wer wen zieht. Die Zuordnung steckt verschlüsselt im jeweiligen Link.</p>
+ </div>
+</main>
+
+<script>
+{
+const BASE_DEFAULT = /^https?:/.test(location.protocol) ? location.href.split('#')[0] : '';
+const KEY = 'Weihnachtswichtel-Familie';
+const $ = id => document.getElementById(id);
+const enc = new TextEncoder(), dec = new TextDecoder();
+
+function pack(obj){
+  const b = enc.encode(JSON.stringify(obj));
+  const salt = Math.floor(Math.random()*256);
+  let h = salt.toString(16).padStart(2,'0');
+  b.forEach((x,i)=>{ const k = (KEY.charCodeAt(i % KEY.length) + salt + i*7) & 255; h += (x ^ k).toString(16).padStart(2,'0'); });
+  return 'los-' + h;
+}
+function unpack(tok){
+  const h = tok.replace(/^#?los-/, '');
+  if(!/^([0-9a-f]{2})+$/.test(h) || h.length < 6) return null;
+  const salt = parseInt(h.slice(0,2),16), out = [];
+  for(let i=2, j=0; i<h.length; i+=2, j++){ const k = (KEY.charCodeAt(j % KEY.length) + salt + j*7) & 255; out.push(parseInt(h.slice(i,i+2),16) ^ k); }
+  try { return JSON.parse(dec.decode(new Uint8Array(out))); } catch(e){ return null; }
+}
+
+/* ---------- Viewer ---------- */
+function showViewer(d){
+  $('org').classList.add('hide'); $('viewer').classList.remove('hide');
+  if(!d || !d.g || !d.r){ $('vClosed').classList.add('hide'); $('vErr').style.display='block'; return; }
+  $('vHello').textContent = 'Hallo ' + d.g + '!';
+  $('vName').textContent = d.r;
+  const f = $('vFacts'); f.textContent = '';
+  if(d.b){ const s=document.createElement('span'); s.textContent='Budget: '+d.b; f.appendChild(s); }
+  if(d.d){ const s=document.createElement('span'); s.textContent='Bescherung: '+d.d; f.appendChild(s); }
+  $('vNote').textContent = d.n || '';
+  $('vOpen').addEventListener('click', ()=>{ $('vClosed').classList.add('hide'); $('vOpenBox').classList.remove('hide'); });
+}
+
+/* ---------- Organiser ---------- */
+const lines = v => v.split(/\n/).map(s=>s.trim()).filter(Boolean);
+function store(k,v){ try{ localStorage.setItem('wichtel-'+k, v); }catch(e){} }
+function load(k){ try{ return localStorage.getItem('wichtel-'+k); }catch(e){ return null; } }
+['names','pairs','budget','date','note','base'].forEach(id=>{
+  const v = load(id); if(v !== null) $(id).value = v;
+  $(id).addEventListener('input', ()=>store(id, $(id).value));
+});
+$("base").value = BASE_DEFAULT || $("base").value;
+
+function draw(names, banned){
+  const n = names.length;
+  for(let t=0; t<20000; t++){
+    const r = names.slice();
+    for(let i=n-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [r[i],r[j]]=[r[j],r[i]]; }
+    if(names.every((g,i)=> g!==r[i] && !banned.has(g+'\u0000'+r[i]))) return r;
+  }
+  return null;
+}
+function fail(msg){ const e=$('err'); e.textContent=msg; e.style.display='block'; }
+
+$('form').addEventListener('submit', ev=>{
+  ev.preventDefault(); $('err').style.display='none';
+  const names = lines($('names').value);
+  const low = names.map(s=>s.toLowerCase());
+  if(names.length < 3) return fail('Bitte mindestens drei Namen eintragen.');
+  if(new Set(low).size !== names.length) return fail('Ein Name steht doppelt in der Liste. Bitte eindeutig machen, zum Beispiel „Anna K.“ und „Anna M.“.');
+  const banned = new Set();
+  for(const p of lines($('pairs').value)){
+    const parts = p.split(/&|\+|,| und /i).map(s=>s.trim()).filter(Boolean);
+    if(parts.length !== 2) return fail('Diese Zeile bei den Paaren verstehe ich nicht: „'+p+'“. Bitte so schreiben: Anna & Peter');
+    const [a,b] = parts.map(x=>names[low.indexOf(x.toLowerCase())]);
+    if(!a || !b) return fail('„'+p+'“: Beide Namen müssen genau so in der Teilnehmerliste stehen.');
+    banned.add(a+'\u0000'+b); banned.add(b+'\u0000'+a);
+  }
+  const base = $('base').value.trim().replace(/#.*$/,'');
+  if(!/^https?:\/\//.test(base)) return fail('Bitte den Teilen-Link dieser Seite eintragen (beginnt mit https://).');
+  const r = draw(names, banned);
+  if(!r) return fail('Mit diesen Ausschlüssen geht die Auslosung nicht auf. Bitte weniger Paare ausschließen oder mehr Personen hinzufügen.');
+  const meta = { b:$('budget').value.trim(), d:$('date').value.trim(), n:$('note').value.trim() };
+  render(names.map((g,i)=>({ g, link: base + '#' + pack({ g, r:r[i], ...meta }) })), meta);
+});
+
+function render(rows, meta){
+  const ul = $('list'); ul.textContent = '';
+  rows.forEach(row=>{
+    const li = document.createElement('li');
+    const who = document.createElement('span'); who.className='who'; who.textContent = row.g;
+    let msg = 'Hallo ' + row.g + ', hier ist dein Wichtel-Los 🎁\n\nTippe auf den Link, dann siehst du, wem du ein Geschenk besorgst. Bitte nicht verraten!';
+    if(meta.b) msg += '\nBudget: ' + meta.b;
+    if(meta.d) msg += '\nBescherung: ' + meta.d;
+    msg += '\n\n' + row.link;
+    const wa = document.createElement('a'); wa.className='btn wa'; wa.target='_blank'; wa.rel='noopener';
+    wa.href = 'https://wa.me/?text=' + encodeURIComponent(msg); wa.textContent = 'WhatsApp';
+    const cp = document.createElement('button'); cp.type='button'; cp.className='btn ghost'; cp.textContent='Text kopieren';
+    const st = document.createElement('span'); st.className='copied';
+    wa.addEventListener('click', ()=>{ st.textContent='✓ geöffnet'; st.className='done'; });
+    cp.addEventListener('click', async ()=>{
+      try{ await navigator.clipboard.writeText(msg); st.textContent='✓ kopiert'; st.className='done'; }
+      catch(e){ st.className='copied'; st.textContent='Kopieren nicht möglich – bitte WhatsApp nutzen.'; }
+    });
+    li.append(who, wa, cp, st); ul.appendChild(li);
+  });
+  $('result').classList.remove('hide');
+  $('result').scrollIntoView({behavior:'smooth', block:'start'});
+}
+$('again').addEventListener('click', ()=>{ $('result').classList.add('hide'); $('form').requestSubmit(); });
+
+const h = location.hash;
+if(h.startsWith('#los-')) showViewer(unpack(h));
+window.addEventListener('hashchange', ()=>{ if(location.hash.startsWith('#los-')) showViewer(unpack(location.hash)); });
+}
+</script>
+</body>
+</html>
